@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PromptGate — Flagship Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FAFAFA',
+        'on-primary': '#111113',
+        'primary-hover': '#E4E4E7',
+        'canvas': '#111113',
+        'on-canvas': '#FAFAFA',
+        'surface': '#161619',
+        'on-surface': '#FAFAFA',
+        'surface-inset': '#1C1C20',
+        'on-surface-inset': '#A1A1AA',
+        'secondary-ink': '#A1A1AA',
+        'outline': '#27272A',
+        'outline-strong': '#3F3F46',
+        'success': '#4ADE80',
+        'on-success': '#091A10',
+        'success-container': '#14261C',
+        'on-success-container': '#4ADE80',
+        'info': '#38BDF8',
+        'on-info': '#081C26',
+        'info-container': '#122330',
+        'on-info-container': '#38BDF8',
+        'warning': '#FBBF24',
+        'on-warning': '#241602',
+        'warning-container': '#271F0E',
+        'on-warning-container': '#FBBF24',
+        'error': '#FB7185',
+        'on-error': '#2B0B12',
+        'error-container': '#2A1419',
+        'on-error-container': '#FB7185',
+      },
+      borderRadius: { 'none': '0px', 'xs': '4px', 'sm': '6px', 'DEFAULT': '6px', 'full': '9999px' },
+      spacing: { 'unit-1': '4px', 'unit-2': '8px', 'unit-3': '12px', 'unit-4': '16px', 'unit-5': '20px', 'unit-6': '24px', 'unit-8': '32px', 'masthead': '60px' },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'metric': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['32px', { lineHeight: '36px', letterSpacing: '-0.03em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'metric-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.03em', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+      },
+    },
+  },
+};
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      vertical-align: middle;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    [hidden] { display: none !important; }
+    * { scrollbar-color: #3F3F46 #111113; scrollbar-width: thin; }
+    pre.json-view { tab-size: 2; }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased min-h-screen flex flex-col selection:bg-info-container selection:text-info">
+
+  <!-- Top Command Masthead (No Sidebar) -->
+  <header class="sticky top-0 z-30 bg-canvas/95 backdrop-blur border-b border-outline">
+    <div class="max-w-[1440px] mx-auto px-unit-6 min-h-masthead flex flex-wrap items-center justify-between gap-unit-4 py-unit-2">
+      <!-- Brand + Version -->
+      <div class="flex items-center gap-unit-3">
+        <div class="w-7 h-7 rounded-sm bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bolt</span>
+        </div>
+        <span class="font-display text-title-lg text-primary tracking-tight">PromptGate</span>
+        <span id="version-pill" class="px-unit-2 py-[2px] rounded-xs bg-surface-inset border border-outline font-mono text-mono-sm text-secondary-ink">v0.1.0</span>
+      </div>
+
+      <!-- 4 Interactive Tabs -->
+      <nav aria-label="Dashboard Sections" class="flex items-center gap-unit-1 overflow-x-auto">
+        <button type="button" data-tab="overview" onclick="switchTab('overview')"
+          class="tab-btn px-unit-3 py-unit-2 rounded-sm font-label text-label-md border border-outline-strong bg-surface text-primary transition-colors">
+          Overview &amp; Traces
+        </button>
+        <button type="button" data-tab="playground" onclick="switchTab('playground')"
+          class="tab-btn px-unit-3 py-unit-2 rounded-sm font-label text-label-md border border-transparent text-secondary-ink hover:text-primary hover:bg-surface/70 transition-colors">
+          Live Playground
+        </button>
+        <button type="button" data-tab="cache" onclick="switchTab('cache')"
+          class="tab-btn px-unit-3 py-unit-2 rounded-sm font-label text-label-md border border-transparent text-secondary-ink hover:text-primary hover:bg-surface/70 transition-colors">
+          Semantic Cache
+          <span id="tab-cache-count" class="ml-1 font-mono text-mono-sm text-secondary-ink">0</span>
+        </button>
+        <button type="button" data-tab="routing" onclick="switchTab('routing')"
+          class="tab-btn px-unit-3 py-unit-2 rounded-sm font-label text-label-md border border-transparent text-secondary-ink hover:text-primary hover:bg-surface/70 transition-colors">
+          Circuit Breakers &amp; Routing
+        </button>
+      </nav>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-unit-2">
+        <button id="btn-purge-cache" type="button" onclick="purgeCache()"
+          class="inline-flex items-center gap-unit-1 px-unit-3 py-unit-2 rounded-sm bg-surface border border-outline hover:border-outline-strong text-primary font-label text-label-sm transition-colors">
+          <span class="material-symbols-outlined text-[15px] text-secondary-ink" aria-hidden="true">delete_sweep</span>
+          <span>Purge Cache</span>
+        </button>
+        <button id="btn-clear-traces" type="button" onclick="clearTraces()"
+          class="inline-flex items-center gap-unit-1 px-unit-3 py-unit-2 rounded-sm bg-surface border border-outline hover:border-outline-strong text-primary font-label text-label-sm transition-colors">
+          <span class="material-symbols-outlined text-[15px] text-secondary-ink" aria-hidden="true">clear_all</span>
+          <span>Clear Traces</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sub-Masthead Local Strip -->
+    <div class="bg-surface border-t border-outline">
+      <div class="max-w-[1440px] mx-auto px-unit-6 py-unit-2 flex flex-wrap items-center justify-between gap-unit-3">
+        <div class="flex flex-wrap items-center gap-unit-3">
+          <div class="inline-flex items-center gap-unit-2 px-unit-2 py-unit-1 rounded-xs bg-surface-inset border border-outline">
+            <span class="font-label text-label-sm text-secondary-ink">OpenAI Base URL</span>
+            <code id="base-url-display" class="font-mono text-mono-sm text-primary">http://127.0.0.1:8000/v1</code>
+            <button type="button" onclick="copyBaseUrl()" title="Copy OpenAI Base URL"
+              class="inline-flex items-center text-secondary-ink hover:text-primary transition-colors">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">content_copy</span>
+            </button>
+          </div>
+          <span class="inline-flex items-center gap-unit-1 px-unit-2 py-unit-1 rounded-xs bg-surface-inset border border-outline font-mono text-mono-sm text-secondary-ink">
+            <span class="material-symbols-outlined text-[14px] text-info" aria-hidden="true">hub</span>
+            <span>embedder:</span>
+            <span id="embedder-badge" class="text-primary">—</span>
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-unit-3">
+          <div id="circuit-strip" class="flex flex-wrap items-center gap-unit-3 font-mono text-mono-sm text-secondary-ink">
+            <span>Loading providers…</span>
+          </div>
+          <span id="poll-indicator" class="inline-flex items-center gap-1 font-mono text-mono-sm text-secondary-ink" title="Auto-refreshes every 5s when tab is visible">
+            <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+            <span>5s live</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-[1440px] mx-auto px-unit-6 py-unit-6 flex flex-col gap-unit-5">
+
+    <!-- TAB 1: Overview & Traces -->
+    <div id="panel-overview" class="flex flex-col gap-unit-5">
+
+      <!-- 12-Column Hairline-Divided Telemetry Strip -->
+      <section aria-label="Gateway Telemetry" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 bg-surface border border-outline rounded-sm divide-y md:divide-y-0 lg:divide-x divide-outline overflow-hidden">
+
+        <!-- 1. Latency Speedup -->
+        <div class="lg:col-span-3 p-unit-4 flex flex-col gap-unit-3 border-b md:border-r lg:border-b-0 border-outline">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-secondary-ink uppercase tracking-wider">Latency Speedup</span>
+            <span class="material-symbols-outlined text-[16px] text-secondary-ink" aria-hidden="true">speed</span>
+          </div>
+          <div class="flex items-baseline gap-unit-2">
+            <span id="kpi-speedup" class="font-metric text-metric-lg text-primary tabular-nums">—</span>
+            <span id="kpi-speedup-sub" class="font-mono text-mono-sm text-secondary-ink">p50 upstream / cache</span>
+          </div>
+          <!-- Compact inline SVG latency distribution bars -->
+          <div id="latency-svg-wrap" class="w-full pt-unit-1">
+            <svg viewBox="0 0 240 52" class="w-full h-[52px]" role="img" aria-label="Latency p50 and p95 distribution bars">
+              <text x="0" y="10" fill="#A1A1AA" font-family="IBM Plex Mono, monospace" font-size="9">overall</text>
+              <rect x="58" y="3" width="132" height="7" rx="2" fill="#1C1C20"></rect>
+              <rect id="bar-overall-p95" x="58" y="3" width="0" height="7" rx="2" fill="#3F3F46"></rect>
+              <rect id="bar-overall-p50" x="58" y="3" width="0" height="7" rx="2" fill="#FAFAFA"></rect>
+              <text id="lbl-overall" x="195" y="10" fill="#A1A1AA" font-family="IBM Plex Mono, monospace" font-size="9">0 ms</text>
+
+              <text x="0" y="28" fill="#A1A1AA" font-family="IBM Plex Mono, monospace" font-size="9">cache_hit</text>
+              <rect x="58" y="21" width="132" height="7" rx="2" fill="#1C1C20"></rect>
+              <rect id="bar-cache-p95" x="58" y="21" width="0" height="7" rx="2" fill="#14261C"></rect>
+              <rect id="bar-cache-p50" x="58" y="21" width="0" height="7" rx="2" fill="#4ADE80"></rect>
+              <text id="lbl-cache" x="195" y="28" fill="#4ADE80" font-family="IBM Plex Mono, monospace" font-size="9">0 ms</text>
+
+              <text x="0" y="46" fill="#A1A1AA" font-family="IBM Plex Mono, monospace" font-size="9">upstream</text>
+              <rect x="58" y="39" width="132" height="7" rx="2" fill="#1C1C20"></rect>
+              <rect id="bar-up-p95" x="58" y="39" width="0" height="7" rx="2" fill="#271F0E"></rect>
+              <rect id="bar-up-p50" x="58" y="39" width="0" height="7" rx="2" fill="#FBBF24"></rect>
+              <text id="lbl-up" x="195" y="46" fill="#FBBF24" font-family="IBM Plex Mono, monospace" font-size="9">0 ms</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 2. Cache Hit Rate -->
+        <div class="lg:col-span-3 p-unit-4 flex flex-col gap-unit-3 border-b lg:border-b-0 border-outline">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-secondary-ink uppercase tracking-wider">Cache Hit Rate</span>
+            <span id="kpi-total-req" class="font-mono text-mono-sm text-secondary-ink tabular-nums">0 req</span>
+          </div>
+          <div class="flex items-baseline gap-unit-2">
+            <span id="kpi-hit-rate" class="font-metric text-metric-lg text-primary tabular-nums">0.0%</span>
+            <span class="font-mono text-mono-sm text-secondary-ink">exact + semantic</span>
+          </div>
+          <div class="flex flex-col gap-unit-2 mt-auto">
+            <div class="w-full h-2.5 rounded-xs bg-surface-inset overflow-hidden flex border border-outline">
+              <div id="seg-exact" class="h-full bg-success transition-all" style="width: 0%"></div>
+              <div id="seg-semantic" class="h-full bg-info transition-all" style="width: 0%"></div>
+              <div id="seg-miss" class="h-full bg-warning transition-all" style="width: 0%"></div>
+            </div>
+            <div class="flex items-center justify-between font-mono text-mono-sm text-secondary-ink tabular-nums">
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-xs bg-success"></span><span id="cnt-exact">0</span> exact</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-xs bg-info"></span><span id="cnt-semantic">0</span> sem</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-xs bg-warning"></span><span id="cnt-miss">0</span> miss</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Tokens Saved -->
+        <div class="lg:col-span-3 p-unit-4 flex flex-col gap-unit-3 border-b md:border-b-0 md:border-r border-outline">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-secondary-ink uppercase tracking-wider">Tokens Saved</span>
+            <span class="material-symbols-outlined text-[16px] text-success" aria-hidden="true">savings</span>
+          </div>
+          <div class="flex items-baseline gap-unit-2">
+            <span id="kpi-tokens-saved" class="font-metric text-metric-lg text-success tabular-nums">0</span>
+            <span class="font-mono text-mono-sm text-secondary-ink">tokens</span>
+          </div>
+          <div class="flex items-center justify-between mt-auto pt-unit-2 border-t border-outline font-mono text-mono-sm tabular-nums">
+            <span class="text-secondary-ink">Used upstream</span>
+            <span id="kpi-tokens-used" class="text-primary">0</span>
+          </div>
+          <div class="flex items-center justify-between font-mono text-mono-sm tabular-nums">
+            <span class="text-secondary-ink">429 / 5xx</span>
+            <span id="kpi-err-counts" class="text-secondary-ink">0 / 0</span>
+          </div>
+        </div>
+
+        <!-- 4. Est. Cost Saved -->
+        <div class="lg:col-span-3 p-unit-4 flex flex-col gap-unit-3">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-secondary-ink uppercase tracking-wider">Est. Cost Saved</span>
+            <span class="material-symbols-outlined text-[16px] text-info" aria-hidden="true">payments</span>
+          </div>
+          <div class="flex items-baseline gap-unit-2">
+            <span id="kpi-cost-saved" class="font-metric text-metric-lg text-primary tabular-nums">$0.000000</span>
+            <span class="font-mono text-mono-sm text-secondary-ink">USD</span>
+          </div>
+          <div class="flex items-center justify-between mt-auto pt-unit-2 border-t border-outline font-mono text-mono-sm tabular-nums">
+            <span class="text-secondary-ink">Estimated spend</span>
+            <span id="kpi-cost-used" class="text-primary">$0.000000</span>
+          </div>
+          <div class="flex items-center justify-between font-mono text-mono-sm tabular-nums">
+            <span class="text-secondary-ink">Upstream p95</span>
+            <span id="kpi-up-p95" class="text-secondary-ink">0.00 ms</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Inline Quick Prompt Tester -->
+      <section aria-label="Quick Prompt Tester" class="bg-surface border border-outline rounded-sm overflow-hidden">
+        <div class="px-unit-4 py-unit-3 border-b border-outline flex flex-wrap items-center justify-between gap-unit-2">
+          <div class="flex items-center gap-unit-2">
+            <span class="material-symbols-outlined text-[16px] text-info" aria-hidden="true">terminal</span>
+            <h2 class="font-title text-title-md text-primary">Inline Quick Prompt Tester</h2>
+            <code class="px-unit-2 py-[2px] rounded-xs bg-surface-inset border border-outline font-mono text-mono-sm text-secondary-ink">POST /v1/chat/completions</code>
+          </div>
+          <span class="font-body text-body-sm text-secondary-ink">Send twice to watch MISS → EXACT_HIT, or paraphrase for SEMANTIC_HIT</span>
+        </div>
+
+        <form onsubmit="submitQuickPrompt(event)" class="p-unit-4 flex flex-wrap items-center gap-unit-3">
+          <input id="quick-prompt-input" type="text" placeholder="Ask a prompt (e.g. Explain LRU cache in Python)…"
+            class="flex-1 min-w-[260px] px-unit-3 py-unit-2 rounded-sm bg-surface-inset border border-outline focus:border-outline-strong focus:ring-0 font-body text-body-md text-primary placeholder:text-secondary-ink/70">
+
+          <select id="quick-provider-select" aria-label="Provider Override"
+            class="provider-select px-unit-3 py-unit-2 rounded-sm bg-surface-inset border border-outline focus:border-outline-strong focus:ring-0 font-mono text-mono-sm text-primary">
+            <option value="auto">auto</option>
+          </select>
+
+          <label class="inline-flex items-center gap-unit-2 px-unit-3 py-unit-2 rounded-sm bg-surface-inset border border-outline cursor-pointer select-none">
+            <input id="quick-bypass-check" type="checkbox" class="rounded-xs bg-canvas border-outline-strong text-info focus:ring-0">
+            <span class="font-label text-label-sm text-secondary-ink">Bypass Cache</span>
+          </label>
+
+          <button id="quick-send-btn" type="submit"
+            class="inline-flex items-center gap-unit-1 px-unit-4 py-unit-2 rounded-sm bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-50 font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">send</span>
+            <span>Send</span>
+          </button>
+        </form>
+
+        <div id="quick-result" hidden class="mx-unit-4 mb-unit-4 p-unit-3 rounded-sm bg-surface-inset border border-outline flex flex-col gap-unit-2">
+          <div class="flex flex-wrap items-center justify-between gap-unit-2">
+            <div class="flex flex-wrap items-center gap-unit-2">
+              <span id="quick-badge" class="px-unit-2 py-[2px] rounded-xs font-mono text-mono-sm border">—</span>
+              <span id="quick-meta-provider" class="font-mono text-mono-sm text-secondary-ink"></span>
+              <span id="quick-meta-extra" class="font-mono text-mono-sm text-secondary-ink"></span>
+            </div>
+            <div class="flex items-center gap-unit-3 font-mono text-mono-sm tabular-nums">
+              <span id="quick-meta-latency" class="text-primary"></span>
+              <span id="quick-meta-saved" class="text-success"></span>
+            </div>
+          </div>
+          <pre id="quick-reply" class="font-mono text-mono-sm text-primary whitespace-pre-wrap break-words leading-relaxed"></pre>
+        </div>
+      </section>
+
+      <!-- Recent Request Traces Table -->
+      <section aria-label="Recent Request Traces" class="bg-surface border border-outline rounded-sm overflow-hidden">
+        <div class="px-unit-4 py-unit-3 border-b border-outline flex items-center justify-between gap-unit-2">
+          <div class="flex items-center gap-unit-2">
+            <h2 class="font-title text-title-md text-primary">Recent Request Traces</h2>
+            <code class="px-unit-2 py-[2px] rounded-xs bg-surface-inset border border-outline font-mono text-mono-sm text-secondary-ink">GET /api/traces?limit=50</code>
+          </div>
+          <span id="traces-count-label" class="font-mono text-mono-sm text-secondary-ink tabular-nums">0 traces</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-canvas border-b border-outline text-secondary-ink font-label text-label-sm">
+                <th class="px-unit-4 py-unit-2">Status</th>
+                <th class="px-unit-4 py-unit-2">Prompt</th>
+                <th class="px-unit-4 py-unit-2">Similarity</th>
+                <th class="px-unit-4 py-unit-2">Complexity</th>
+                <th class="px-unit-4 py-unit-2">Provider</th>
+                <th class="px-unit-4 py-unit-2 text-right">Latency</th>
+                <th class="px-unit-4 py-unit-2 text-right">Tokens Saved</th>
+                <th class="px-unit-4 py-unit-2 text-right">Cost</th>
+              </tr>
+            </thead>
+            <tbody id="traces-tbody" class="divide-y divide-outline text-body-md">
+              <tr>
+                <td colspan="8" class="px-unit-6 py-unit-8 text-center text-secondary-ink">
+                  No request traces yet. Send a prompt above or point an OpenAI client at <code class="font-mono text-mono-sm text-primary">/v1/chat/completions</code>.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Bottom trace.json Live Payload Inspector -->
+      <section aria-label="Trace JSON Inspector" class="bg-surface border border-outline rounded-sm overflow-hidden">
+        <div class="px-unit-4 py-unit-2 border-b border-outline bg-canvas flex items-center justify-between gap-unit-2">
+          <div class="flex items-center gap-unit-2">
+            <span class="material-symbols-outlined text-[15px] text-secondary-ink" aria-hidden="true">data_object</span>
+            <span class="font-mono text-mono-sm text-primary">trace.json</span>
+            <span id="inspector-trace-id" class="font-mono text-mono-sm text-secondary-ink">No trace selected</span>
+          </div>
+          <button type="button" onclick="copyTraceJson()"
+            class="inline-flex items-center gap-1 px-unit-2 py-[2px] rounded-xs bg-surface border border-outline hover:border-outline-strong font-mono text-mono-sm text-secondary-ink hover:text-primary transition-colors">
+            <span class="material-symbols-outlined text-[13px]" aria-hidden="true">content_copy</span>
+            <span>Copy JSON</span>
+          </button>
+        </div>
+        <pre id="trace-json-inspector" class="json-view p-unit-4 bg-surface-inset font-mono text-mono-sm text-secondary-ink overflow-x-auto max-h-[260px]">// Click any trace row above to inspect its raw JSON payload.</pre>
+      </section>
+    </div>
+
+    <!-- TAB 2: Live Playground -->
+    <div id="panel-playground" hidden class="grid grid-cols-1 lg:grid-cols-12 gap-unit-5">
+      <section class="lg:col-span-7 bg-surface border border-outline rounded-sm flex flex-col overflow-hidden">
+        <div class="px-unit-4 py-unit-3 border-b border-outline flex items-center justify-between">
+          <h2 class="font-title text-title-md text-primary">Request Workbench</h2>
+          <code class="font-mono text-mono-sm text-secondary-ink">POST /v1/chat/completions</code>
+        </div>
+        <form onsubmit="submitPlayground(event)" class="p-unit-4 flex flex-col gap-unit-4">
+          <div class="flex flex-col gap-unit-1">
+            <label for="pg-system" class="font-label text-label-sm text-secondary-ink">System Prompt (optional)</label>
+            <textarea id="pg-system" rows="2" placeholder="You are a concise technical assistant."
+              class="w-full px-unit-3 py-unit-2 rounded-sm bg-surface-inset border border-outline focus:border-outline-strong focus:ring-0 font-mono text-mono-sm text-primary placeholder:text-secondary-ink/60"></textarea>
+          </div>
+
+          <div class="flex flex-col gap-unit-1">
+            <label for="pg-prompt" class="font-label text-label-sm text-secondary-ink">User Prompt</label>
+            <textarea id="pg-prompt" rows="6" placeholder="Explain how a token-bucket rate limiter handles bursts..."
+              class="w-full px-unit-3 py-unit-2 rounded-sm bg-surface-inset border border-outline focus:border-outline-strong focus:ring-0 font-body text-body-md text-primary placeholder:text-secondary-ink/60"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-unit-3">
+            <div class="flex flex-col gap-unit-1">
+              <label for="pg-model" class="font-label text-label-sm text-secondary-ink">Model</label>
+              <input id="pg-model" type="text" value="auto"
+                class="w-full px-unit-3 py-unit-2 rounded-sm bg-surface-inset border border-outline focus:border-outline-strong focus:ring-0 font-mono text-mono-sm text-primary">
+            </div>
+            <div class="flex flex-col gap-unit-1">
+              <label for="pg-provider" class="font-label text-label-sm text-secondary-ink">Provider Override</label>
+              <select id="pg-provider"
+                class="provider-select w-full px-unit-3 py-unit-2 rounded-sm bg-surface-inset border border-outline focus:border-outline-strong focus:ring-0 font-mono text-mono-sm text-primary">
+                <option value="auto">auto</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-unit-1">
+              <label for="pg-temp" class="font-label text-label-sm text-secondary-ink">Temperature</label>
+              <input id="pg-temp" type="number" min="0" max="2" step="0.1" value="0.2"
+                class="w-full px-unit-3 py-unit-2 rounded-sm bg-surface-inset border border-outline focus:border-outline-strong focus:ring-0 font-mono text-mono-sm text-primary">
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-unit-3 pt-unit-2 border-t border-outline">
+            <label class="inline-flex items-center gap-unit-2 cursor-pointer select-none">
+              <input id="pg-bypass" type="checkbox" class="rounded-xs bg-canvas border-outline-strong text-info focus:ring-0">
+              <span class="font-label text-label-sm text-secondary-ink">Bypass Cache (<code class="font-mono text-mono-sm">extra_cache_bypass</code>)</span>
+            </label>
+            <button id="pg-send-btn" type="submit"
+              class="inline-flex items-center gap-unit-2 px-unit-5 py-unit-2 rounded-sm bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-50 font-label text-label-md transition-colors">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">play_arrow</span>
+              <span>Send Request</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="lg:col-span-5 flex flex-col gap-unit-5">
+        <div class="bg-surface border border-outline rounded-sm overflow-hidden">
+          <div class="px-unit-4 py-unit-3 border-b border-outline flex items-center justify-between">
+            <h2 class="font-title text-title-md text-primary">Assistant Response</h2>
+            <span id="pg-http-status" class="font-mono text-mono-sm text-secondary-ink">—</span>
+          </div>
+          <pre id="pg-response" class="p-unit-4 bg-surface-inset font-mono text-mono-sm text-secondary-ink whitespace-pre-wrap break-words min-h-[160px] max-h-[320px] overflow-y-auto">Run a request to view the completion response.</pre>
+        </div>
+
+        <div class="bg-surface border border-outline rounded-sm overflow-hidden">
+          <div class="px-unit-4 py-unit-3 border-b border-outline flex items-center justify-between">
+            <h2 class="font-title text-title-md text-primary">Observability Headers</h2>
+            <code class="font-mono text-mono-sm text-secondary-ink">X-PromptGate-*</code>
+          </div>
+          <table class="w-full text-left border-collapse">
+            <tbody id="pg-headers-tbody" class="divide-y divide-outline font-mono text-mono-sm">
+              <tr><td class="px-unit-4 py-unit-2 text-secondary-ink">X-PromptGate-Cache</td><td class="px-unit-4 py-unit-2 text-right text-secondary-ink">—</td></tr>
+              <tr><td class="px-unit-4 py-unit-2 text-secondary-ink">X-PromptGate-Provider</td><td class="px-unit-4 py-unit-2 text-right text-secondary-ink">—</td></tr>
+              <tr><td class="px-unit-4 py-unit-2 text-secondary-ink">X-PromptGate-Similarity</td><td class="px-unit-4 py-unit-2 text-right text-secondary-ink">—</td></tr>
+              <tr><td class="px-unit-4 py-unit-2 text-secondary-ink">X-PromptGate-Complexity</td><td class="px-unit-4 py-unit-2 text-right text-secondary-ink">—</td></tr>
+              <tr><td class="px-unit-4 py-unit-2 text-secondary-ink">X-PromptGate-Tokens-Saved</td><td class="px-unit-4 py-unit-2 text-right text-secondary-ink">—</td></tr>
+              <tr><td class="px-unit-4 py-unit-2 text-secondary-ink">X-PromptGate-Latency-Ms</td><td class="px-unit-4 py-unit-2 text-right text-secondary-ink">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 3: Semantic Cache -->
+    <div id="panel-cache" hidden class="flex flex-col gap-unit-5">
+      <section class="bg-surface border border-outline rounded-sm overflow-hidden">
+        <div class="px-unit-4 py-unit-3 border-b border-outline flex flex-wrap items-center justify-between gap-unit-3">
+          <div class="flex items-center gap-unit-2">
+            <h2 class="font-title text-title-md text-primary">Semantic Cache Entries</h2>
+            <code class="px-unit-2 py-[2px] rounded-xs bg-surface-inset border border-outline font-mono text-mono-sm text-secondary-ink">GET /api/cache?limit=50</code>
+          </div>
+          <div class="flex flex-wrap items-center gap-unit-2">
+            <input id="cache-filter-input" type="text" placeholder="Filter by prompt, model, or key…" oninput="renderCacheTable()"
+              class="w-64 px-unit-3 py-unit-1 rounded-sm bg-surface-inset border border-outline focus:border-outline-strong focus:ring-0 font-body text-body-sm text-primary placeholder:text-secondary-ink/70">
+            <button type="button" onclick="purgeCache()"
+              class="inline-flex items-center gap-unit-1 px-unit-3 py-unit-1 rounded-sm bg-error-container border border-error/30 text-error hover:bg-error/20 font-label text-label-sm transition-colors">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">delete_forever</span>
+              <span>Purge Cache</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-canvas border-b border-outline text-secondary-ink font-label text-label-sm">
+                <th class="px-unit-4 py-unit-2">Cache Key</th>
+                <th class="px-unit-4 py-unit-2">Prompt Preview</th>
+                <th class="px-unit-4 py-unit-2">Model</th>
+                <th class="px-unit-4 py-unit-2 text-right">Hits</th>
+                <th class="px-unit-4 py-unit-2">Created (UTC)</th>
+                <th class="px-unit-4 py-unit-2">Expires (UTC)</th>
+              </tr>
+            </thead>
+            <tbody id="cache-tbody" class="divide-y divide-outline text-body-md">
+              <tr>
+                <td colspan="6" class="px-unit-6 py-unit-8 text-center text-secondary-ink">
+                  Semantic cache is empty.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 4: Circuit Breakers & Routing -->
+    <div id="panel-routing" hidden class="flex flex-col gap-unit-5">
+      <div id="provider-cards" class="grid grid-cols-1 md:grid-cols-3 gap-unit-4">
+        <div class="bg-surface border border-outline rounded-sm p-unit-4 text-secondary-ink">Loading provider statuses…</div>
+      </div>
+
+      <section class="bg-surface border border-outline rounded-sm overflow-hidden">
+        <div class="px-unit-4 py-unit-3 border-b border-outline">
+          <h2 class="font-title text-title-md text-primary">Complexity Routing &amp; Failover Policy</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-outline">
+          <div class="p-unit-4 flex flex-col gap-unit-2">
+            <span class="font-mono text-mono-sm text-success">SIMPLE PROMPTS</span>
+            <p class="text-body-md text-secondary-ink">Short requests without fenced code blocks or reasoning keywords route to local <code class="font-mono text-mono-sm text-primary">ollama</code> first, then fail over across configured cloud providers.</p>
+          </div>
+          <div class="p-unit-4 flex flex-col gap-unit-2">
+            <span class="font-mono text-mono-sm text-info">COMPLEX PROMPTS</span>
+            <p class="text-body-md text-secondary-ink">Requests over <code class="font-mono text-mono-sm text-primary">simple_prompt_max_chars</code>, containing <code class="font-mono text-mono-sm text-primary">```</code> blocks, or keywords like <code class="font-mono text-mono-sm text-primary">architect</code>/<code class="font-mono text-mono-sm text-primary">refactor</code> prefer configured cloud models first and fall back to local Ollama.</p>
+          </div>
+          <div class="p-unit-4 flex flex-col gap-unit-2">
+            <span class="font-mono text-mono-sm text-warning">CIRCUIT BREAKER</span>
+            <p class="text-body-md text-secondary-ink">Each provider tracks <span class="text-success">CLOSED</span> → <span class="text-error">OPEN</span> → <span class="text-warning">HALF_OPEN</span>. Consecutive errors trip the breaker so unhealthy providers are skipped immediately during cooldown.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-unit-5 right-unit-5 z-50 flex flex-col gap-unit-2 pointer-events-none"></div>
+
+  <script>
+    const state = {
+      activeTab: 'overview',
+      health: null,
+      metrics: null,
+      traces: [],
+      cacheEntries: [],
+      selectedTraceId: null,
+      sessionHeadersByRequest: new Map(),
+      lastKnownProviders: [],
+    };
+
+    const STATUS_STYLES = {
+      EXACT_HIT: 'bg-success-container text-on-success-container border-success/30',
+      SEMANTIC_HIT: 'bg-info-container text-on-info-container border-info/30',
+      MISS: 'bg-warning-container text-on-warning-container border-warning/30',
+      RATE_LIMITED: 'bg-error-container text-on-error-container border-error/30',
+      ERROR: 'bg-error-container text-on-error-container border-error/30',
+    };
+
+    const CIRCUIT_DOT = {
+      CLOSED: 'bg-success',
+      HALF_OPEN: 'bg-warning',
+      OPEN: 'bg-error',
+    };
+
+    const CIRCUIT_BADGE = {
+      CLOSED: 'bg-success-container text-on-success-container border-success/30',
+      HALF_OPEN: 'bg-warning-container text-on-warning-container border-warning/30',
+      OPEN: 'bg-error-container text-on-error-container border-error/30',
+    };
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, kind = 'info') {
+      const container = document.getElementById('toast-container');
+      const cls = {
+        success: 'bg-success-container text-on-success-container border-success/30',
+        error: 'bg-error-container text-on-error-container border-error/30',
+        info: 'bg-surface text-primary border-outline-strong',
+      }[kind] || 'bg-surface text-primary border-outline-strong';
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-unit-3 py-unit-2 rounded-sm border font-label text-label-sm ${cls}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      for (const name of ['overview', 'playground', 'cache', 'routing']) {
+        document.getElementById(`panel-${name}`).hidden = name !== tab;
+      }
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'tab-btn px-unit-3 py-unit-2 rounded-sm font-label text-label-md border border-outline-strong bg-surface text-primary transition-colors'
+          : 'tab-btn px-unit-3 py-unit-2 rounded-sm font-label text-label-md border border-transparent text-secondary-ink hover:text-primary hover:bg-surface/70 transition-colors';
+      });
+    }
+
+    async function copyBaseUrl() {
+      const url = document.getElementById('base-url-display').textContent;
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast('Copied OpenAI Base URL.', 'success');
+      } catch {
+        showToast('Clipboard copy unavailable.', 'error');
+      }
+    }
+
+    async function copyTraceJson() {
+      const raw = document.getElementById('trace-json-inspector').textContent;
+      try {
+        await navigator.clipboard.writeText(raw);
+        showToast('Copied trace.json payload.', 'success');
+      } catch {
+        showToast('Clipboard copy unavailable.', 'error');
+      }
+    }
+
+    function formatUtc(iso) {
+      if (!iso) return '—';
+      return String(iso).slice(0, 19).replace('T', ' ');
+    }
+
+    function renderHealth() {
+      const data = state.health;
+      if (!data) return;
+      document.getElementById('version-pill').textContent = `v${data.version}`;
+      document.getElementById('embedder-badge').textContent = data.embedder || '—';
+
+      const providers = Array.isArray(data.providers) ? data.providers : [];
+      const strip = document.getElementById('circuit-strip');
+      if (!providers.length) {
+        strip.innerHTML = '<span>No providers</span>';
+      } else {
+        strip.innerHTML = providers.map((p) => {
+          const dot = CIRCUIT_DOT[p.state] || 'bg-secondary-ink';
+          const title = `${p.name}: ${p.state} (calls=${p.total_calls}, fails=${p.total_failures})`;
+          return `<span class="inline-flex items-center gap-1.5" title="${escapeHtml(title)}">
+            <span class="w-2 h-2 rounded-full ${dot}"></span>
+            <span class="text-primary">${escapeHtml(p.name)}</span>
+            <span class="text-secondary-ink">${escapeHtml(p.state)}</span>
+          </span>`;
+        }).join('');
+      }
+
+      // Sync provider override dropdowns only when provider list changes (don't wipe user selection)
+      const providerNames = providers.map((p) => p.name);
+      if (JSON.stringify(providerNames) !== JSON.stringify(state.lastKnownProviders)) {
+        state.lastKnownProviders = providerNames;
+        document.querySelectorAll('.provider-select').forEach((sel) => {
+          const prev = sel.value || 'auto';
+          sel.innerHTML = ['auto', ...providerNames]
+            .map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`)
+            .join('');
+          if (['auto', ...providerNames].includes(prev)) {
+            sel.value = prev;
+          }
+        });
+      }
+
+      // Tab 4 provider cards
+      const cards = document.getElementById('provider-cards');
+      if (!providers.length) {
+        cards.innerHTML = '<div class="bg-surface border border-outline rounded-sm p-unit-4 text-secondary-ink">No providers configured.</div>';
+      } else {
+        cards.innerHTML = providers.map((p) => {
+          const badgeCls = CIRCUIT_BADGE[p.state] || 'bg-surface-inset text-secondary-ink border-outline';
+          const availText = p.available ? 'available' : 'unavailable';
+          const availCls = p.available ? 'text-success' : 'text-error';
+          return `
+            <div class="bg-surface border border-outline rounded-sm p-unit-4 flex flex-col gap-unit-4">
+              <div class="flex items-center justify-between gap-unit-2">
+                <span class="font-display text-title-lg text-primary">${escapeHtml(p.name)}</span>
+                <span class="px-unit-2 py-[2px] rounded-xs border font-mono text-mono-sm ${badgeCls}">${escapeHtml(p.state)}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-unit-2 pt-unit-2 border-t border-outline font-mono text-mono-sm tabular-nums">
+                <div class="flex flex-col">
+                  <span class="text-secondary-ink">Calls</span>
+                  <span class="text-primary text-title-md">${Number(p.total_calls)}</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="text-secondary-ink">Failures</span>
+                  <span class="text-primary text-title-md">${Number(p.total_failures)}</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="text-secondary-ink">Consec.</span>
+                  <span class="text-primary text-title-md">${Number(p.consecutive_failures)}</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between pt-unit-2 border-t border-outline font-mono text-mono-sm">
+                <span class="text-secondary-ink">Routing status</span>
+                <span class="${availCls}">${availText}</span>
+              </div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    function renderMetrics() {
+      const m = state.metrics;
+      if (!m) return;
+
+      const upP50 = Number(m.upstream_latency?.p50_ms || 0);
+      const caP50 = Number(m.cache_hit_latency?.p50_ms || 0);
+      const ovP50 = Number(m.overall_latency?.p50_ms || 0);
+      const ovP95 = Number(m.overall_latency?.p95_ms || 0);
+      const caP95 = Number(m.cache_hit_latency?.p95_ms || 0);
+      const upP95 = Number(m.upstream_latency?.p95_ms || 0);
+
+      document.getElementById('kpi-speedup').textContent = (upP50 > 0 && caP50 > 0)
+        ? `${(upP50 / caP50).toFixed(1)}×`
+        : '—';
+      document.getElementById('kpi-up-p95').textContent = `${upP95.toFixed(2)} ms`;
+
+      const maxMs = Math.max(ovP95, caP95, upP95, ovP50, caP50, upP50, 1);
+      const scale = (val) => Math.max(val > 0 ? 3 : 0, Math.min(132, (val / maxMs) * 132));
+      document.getElementById('bar-overall-p95').setAttribute('width', String(scale(ovP95)));
+      document.getElementById('bar-overall-p50').setAttribute('width', String(scale(ovP50)));
+      document.getElementById('lbl-overall').textContent = `${ovP50.toFixed(0)}ms`;
+      document.getElementById('bar-cache-p95').setAttribute('width', String(scale(caP95)));
+      document.getElementById('bar-cache-p50').setAttribute('width', String(scale(caP50)));
+      document.getElementById('lbl-cache').textContent = `${caP50.toFixed(1)}ms`;
+      document.getElementById('bar-up-p95').setAttribute('width', String(scale(upP95)));
+      document.getElementById('bar-up-p50').setAttribute('width', String(scale(upP50)));
+      document.getElementById('lbl-up').textContent = `${upP50.toFixed(0)}ms`;
+
+      document.getElementById('kpi-total-req').textContent = `${m.total_requests} req`;
+      document.getElementById('kpi-hit-rate').textContent = `${Number(m.cache_hit_rate_pct).toFixed(1)}%`;
+
+      const totalCacheable = m.exact_hits + m.semantic_hits + m.misses;
+      const pct = (n) => (totalCacheable > 0 ? (n / totalCacheable) * 100 : 0);
+      document.getElementById('seg-exact').style.width = `${pct(m.exact_hits)}%`;
+      document.getElementById('seg-semantic').style.width = `${pct(m.semantic_hits)}%`;
+      document.getElementById('seg-miss').style.width = `${pct(m.misses)}%`;
+      document.getElementById('cnt-exact').textContent = String(m.exact_hits);
+      document.getElementById('cnt-semantic').textContent = String(m.semantic_hits);
+      document.getElementById('cnt-miss').textContent = String(m.misses);
+
+      document.getElementById('kpi-tokens-saved').textContent = Number(m.total_tokens_saved).toLocaleString();
+      document.getElementById('kpi-tokens-used').textContent = Number(m.total_tokens_used).toLocaleString();
+      document.getElementById('kpi-err-counts').textContent = `${m.rate_limited} / ${m.errors}`;
+
+      document.getElementById('kpi-cost-saved').textContent = `$${Number(m.total_cost_saved_usd).toFixed(6)}`;
+      document.getElementById('kpi-cost-used').textContent = `$${Number(m.total_cost_usd).toFixed(6)}`;
+    }
+
+    function renderTraceInspector(trace) {
+      const idEl = document.getElementById('inspector-trace-id');
+      const preEl = document.getElementById('trace-json-inspector');
+      if (!trace) {
+        idEl.textContent = 'No trace selected';
+        preEl.textContent = '// Click any trace row above to inspect its raw JSON payload.';
+        return;
+      }
+      idEl.textContent = trace.request_id || String(trace.id || '');
+      const meta = state.sessionHeadersByRequest.get(trace.request_id);
+      const displayPayload = meta ? { ...trace, _response_headers: meta } : trace;
+      preEl.textContent = JSON.stringify(displayPayload, null, 2);
+    }
+
+    function selectTrace(requestId) {
+      state.selectedTraceId = requestId;
+      const trace = state.traces.find((t) => t.request_id === requestId) || null;
+      renderTraceInspector(trace);
+      renderTracesTable();
+    }
+
+    function renderTracesTable() {
+      const tbody = document.getElementById('traces-tbody');
+      document.getElementById('traces-count-label').textContent = `${state.traces.length} trace${state.traces.length === 1 ? '' : 's'}`;
+
+      if (!state.traces.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="px-unit-6 py-unit-8 text-center text-secondary-ink">No request traces yet. Send a prompt above or point an OpenAI client at <code class="font-mono text-mono-sm text-primary">/v1/chat/completions</code>.</td></tr>';
+        renderTraceInspector(null);
+        return;
+      }
+
+      if (!state.selectedTraceId || !state.traces.some((t) => t.request_id === state.selectedTraceId)) {
+        state.selectedTraceId = state.traces[0].request_id;
+      }
+      const selectedTrace = state.traces.find((t) => t.request_id === state.selectedTraceId);
+      renderTraceInspector(selectedTrace);
+
+      tbody.innerHTML = state.traces.map((t) => {
+        const badgeCls = STATUS_STYLES[t.cache_status] || 'bg-surface-inset text-secondary-ink border-outline';
+        const isSelected = t.request_id === state.selectedTraceId;
+        const rowCls = isSelected
+          ? 'bg-surface-inset cursor-pointer transition-colors'
+          : 'hover:bg-surface-inset/60 cursor-pointer transition-colors';
+        const liveMeta = state.sessionHeadersByRequest.get(t.request_id);
+        const similarity = liveMeta?.['X-PromptGate-Similarity'] || '—';
+        const complexity = liveMeta?.['X-PromptGate-Complexity'] || '—';
+        return `
+          <tr class="${rowCls}" onclick="selectTrace('${escapeHtml(t.request_id)}')">
+            <td class="px-unit-4 py-unit-2 whitespace-nowrap">
+              <span class="px-unit-2 py-[2px] rounded-xs border font-mono text-mono-sm ${badgeCls}">${escapeHtml(t.cache_status)}</span>
+            </td>
+            <td class="px-unit-4 py-unit-2 max-w-[360px] truncate text-primary" title="${escapeHtml(t.prompt_preview)}">${escapeHtml(t.prompt_preview)}</td>
+            <td class="px-unit-4 py-unit-2 font-mono text-mono-sm text-secondary-ink tabular-nums">${escapeHtml(similarity)}</td>
+            <td class="px-unit-4 py-unit-2 font-mono text-mono-sm text-secondary-ink">${escapeHtml(complexity)}</td>
+            <td class="px-unit-4 py-unit-2 font-mono text-mono-sm text-primary">${escapeHtml(t.provider)}</td>
+            <td class="px-unit-4 py-unit-2 text-right font-mono text-mono-sm text-primary tabular-nums">${Number(t.latency_ms).toFixed(2)} ms</td>
+            <td class="px-unit-4 py-unit-2 text-right font-mono text-mono-sm text-success tabular-nums">${Number(t.tokens_saved).toLocaleString()}</td>
+            <td class="px-unit-4 py-unit-2 text-right font-mono text-mono-sm text-secondary-ink tabular-nums">$${Number(t.estimated_cost_usd).toFixed(6)}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function renderCacheTable() {
+      const tbody = document.getElementById('cache-tbody');
+      document.getElementById('tab-cache-count').textContent = String(state.cacheEntries.length);
+
+      const filterText = (document.getElementById('cache-filter-input').value || '').trim().toLowerCase();
+      const filtered = filterText
+        ? state.cacheEntries.filter((e) =>
+            String(e.prompt_preview).toLowerCase().includes(filterText) ||
+            String(e.model).toLowerCase().includes(filterText) ||
+            String(e.cache_key).toLowerCase().includes(filterText)
+          )
+        : state.cacheEntries;
+
+      if (!state.cacheEntries.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="px-unit-6 py-unit-8 text-center text-secondary-ink">Semantic cache is empty.</td></tr>';
+        return;
+      }
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="px-unit-6 py-unit-8 text-center text-secondary-ink">No cache entries match your filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((e) => `
+        <tr class="hover:bg-surface-inset/60 transition-colors">
+          <td class="px-unit-4 py-unit-2 font-mono text-mono-sm text-secondary-ink" title="${escapeHtml(e.cache_key)}">${escapeHtml(String(e.cache_key).slice(0, 12))}</td>
+          <td class="px-unit-4 py-unit-2 max-w-[420px] truncate text-primary" title="${escapeHtml(e.prompt_preview)}">${escapeHtml(e.prompt_preview)}</td>
+          <td class="px-unit-4 py-unit-2 font-mono text-mono-sm text-info">${escapeHtml(e.model)}</td>
+          <td class="px-unit-4 py-unit-2 text-right font-mono text-mono-sm text-success tabular-nums">${Number(e.hit_count)}</td>
+          <td class="px-unit-4 py-unit-2 font-mono text-mono-sm text-secondary-ink whitespace-nowrap">${escapeHtml(formatUtc(e.created_at))}</td>
+          <td class="px-unit-4 py-unit-2 font-mono text-mono-sm text-secondary-ink whitespace-nowrap">${escapeHtml(formatUtc(e.expires_at))}</td>
+        </tr>`).join('');
+    }
+
+    async function refreshAll() {
+      try {
+        const [healthRes, metricsRes, tracesRes, cacheRes] = await Promise.all([
+          fetch('/api/health'),
+          fetch('/api/metrics'),
+          fetch('/api/traces?limit=50'),
+          fetch('/api/cache?limit=50'),
+        ]);
+        if (healthRes.ok) state.health = await healthRes.json();
+        if (metricsRes.ok) state.metrics = await metricsRes.json();
+        if (tracesRes.ok) state.traces = await tracesRes.json();
+        if (cacheRes.ok) state.cacheEntries = await cacheRes.json();
+        renderHealth();
+        renderMetrics();
+        renderTracesTable();
+        renderCacheTable();
+      } catch {
+        // Keep UI calm during brief restarts
+      }
+    }
+
+    async function callCompletions({ messages, model, temperature, provider, bypass }) {
+      const headers = { 'Content-Type': 'application/json' };
+      if (provider && provider !== 'auto') {
+        headers['X-PromptGate-Provider'] = provider;
+      }
+      const res = await fetch('/v1/chat/completions', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          model: model || 'auto',
+          messages,
+          temperature: Number.isFinite(temperature) ? temperature : 0.2,
+          extra_cache_bypass: Boolean(bypass),
+        }),
+      });
+      const body = await res.json().catch(() => ({}));
+      const pgHeaders = {
+        'X-PromptGate-Cache': res.headers.get('X-PromptGate-Cache') || '—',
+        'X-PromptGate-Provider': res.headers.get('X-PromptGate-Provider') || '—',
+        'X-PromptGate-Similarity': res.headers.get('X-PromptGate-Similarity') || '—',
+        'X-PromptGate-Complexity': res.headers.get('X-PromptGate-Complexity') || '—',
+        'X-PromptGate-Tokens-Saved': res.headers.get('X-PromptGate-Tokens-Saved') || '—',
+        'X-PromptGate-Latency-Ms': res.headers.get('X-PromptGate-Latency-Ms') || '—',
+      };
+      return { ok: res.ok, status: res.status, body, pgHeaders };
+    }
+
+    async function submitQuickPrompt(event) {
+      event.preventDefault();
+      const input = document.getElementById('quick-prompt-input');
+      const prompt = input.value.trim();
+      if (!prompt) {
+        showToast('Enter a prompt first.', 'error');
+        return;
+      }
+      const btn = document.getElementById('quick-send-btn');
+      btn.disabled = true;
+      try {
+        const provider = document.getElementById('quick-provider-select').value;
+        const bypass = document.getElementById('quick-bypass-check').checked;
+        const result = await callCompletions({
+          messages: [{ role: 'user', content: prompt }],
+          model: 'auto',
+          temperature: 0.2,
+          provider,
+          bypass,
+        });
+
+        const wrap = document.getElementById('quick-result');
+        wrap.hidden = false;
+        const cacheStatus = result.pgHeaders['X-PromptGate-Cache'];
+        const badge = document.getElementById('quick-badge');
+        badge.className = `px-unit-2 py-[2px] rounded-xs font-mono text-mono-sm border ${STATUS_STYLES[cacheStatus] || 'bg-surface border-outline text-secondary-ink'}`;
+        badge.textContent = cacheStatus;
+        document.getElementById('quick-meta-provider').textContent = `provider: ${result.pgHeaders['X-PromptGate-Provider']}`;
+        const extra = result.pgHeaders['X-PromptGate-Similarity'] !== '—'
+          ? `sim: ${result.pgHeaders['X-PromptGate-Similarity']}`
+          : (result.pgHeaders['X-PromptGate-Complexity'] !== '—' ? `complexity: ${result.pgHeaders['X-PromptGate-Complexity']}` : '');
+        document.getElementById('quick-meta-extra').textContent = extra;
+        document.getElementById('quick-meta-latency').textContent = `${result.pgHeaders['X-PromptGate-Latency-Ms']} ms`;
+        document.getElementById('quick-meta-saved').textContent = `+${result.pgHeaders['X-PromptGate-Tokens-Saved']} saved`;
+
+        const replyText = result.ok
+          ? (result.body.choices?.[0]?.message?.content || '(empty response)')
+          : (result.body.error?.message || `HTTP ${result.status}`);
+        document.getElementById('quick-reply').textContent = replyText;
+
+        await refreshAll();
+        if (state.traces.length) {
+          state.sessionHeadersByRequest.set(state.traces[0].request_id, result.pgHeaders);
+          renderTracesTable();
+        }
+      } catch (err) {
+        showToast(err.message || 'Request failed.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function submitPlayground(event) {
+      event.preventDefault();
+      const userPrompt = document.getElementById('pg-prompt').value.trim();
+      if (!userPrompt) {
+        showToast('Enter a user prompt first.', 'error');
+        return;
+      }
+      const sysPrompt = document.getElementById('pg-system').value.trim();
+      const messages = [];
+      if (sysPrompt) messages.push({ role: 'system', content: sysPrompt });
+      messages.push({ role: 'user', content: userPrompt });
+
+      const btn = document.getElementById('pg-send-btn');
+      btn.disabled = true;
+      try {
+        const result = await callCompletions({
+          messages,
+          model: document.getElementById('pg-model').value.trim() || 'auto',
+          temperature: parseFloat(document.getElementById('pg-temp').value || '0.2'),
+          provider: document.getElementById('pg-provider').value,
+          bypass: document.getElementById('pg-bypass').checked,
+        });
+
+        const statusEl = document.getElementById('pg-http-status');
+        statusEl.textContent = `HTTP ${result.status}`;
+        statusEl.className = `font-mono text-mono-sm ${result.ok ? 'text-success' : 'text-error'}`;
+
+        const respEl = document.getElementById('pg-response');
+        respEl.className = 'p-unit-4 bg-surface-inset font-mono text-mono-sm text-primary whitespace-pre-wrap break-words min-h-[160px] max-h-[320px] overflow-y-auto';
+        respEl.textContent = result.ok
+          ? (result.body.choices?.[0]?.message?.content || '(empty response)')
+          : JSON.stringify(result.body, null, 2);
+
+        const tbody = document.getElementById('pg-headers-tbody');
+        tbody.innerHTML = Object.entries(result.pgHeaders)
+          .map(([k, v]) => `<tr><td class="px-unit-4 py-unit-2 text-secondary-ink">${escapeHtml(k)}</td><td class="px-unit-4 py-unit-2 text-right text-primary">${escapeHtml(v)}</td></tr>`)
+          .join('');
+
+        await refreshAll();
+        if (state.traces.length) {
+          state.sessionHeadersByRequest.set(state.traces[0].request_id, result.pgHeaders);
+          renderTracesTable();
+        }
+      } catch (err) {
+        showToast(err.message || 'Playground request failed.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function purgeCache() {
+      try {
+        const res = await fetch('/api/cache', { method: 'DELETE' });
+        const data = await res.json();
+        showToast(`Purged ${data.deleted ?? 0} cache entry/entries.`, 'success');
+        await refreshAll();
+      } catch {
+        showToast('Failed to purge cache.', 'error');
+      }
+    }
+
+    async function clearTraces() {
+      try {
+        const res = await fetch('/api/traces', { method: 'DELETE' });
+        const data = await res.json();
+        state.selectedTraceId = null;
+        state.sessionHeadersByRequest.clear();
+        showToast(`Cleared ${data.deleted ?? 0} trace(s).`, 'success');
+        await refreshAll();
+      } catch {
+        showToast('Failed to clear traces.', 'error');
+      }
+    }
+
+    function init() {
+      document.getElementById('base-url-display').textContent = `${window.location.origin}/v1`;
+      refreshAll();
+      setInterval(() => {
+        if (!document.hidden) refreshAll();
+      }, 5000);
+    }
+
+    init();
+  </script>
+</body>
+</html>

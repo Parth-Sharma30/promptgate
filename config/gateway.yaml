@@ -1,0 +1,44 @@
+# PromptGate Gateway Configuration
+
+rate_limit:
+  enabled: true
+  requests_per_minute: 60
+  burst_capacity: 10
+
+trimmer:
+  enabled: true
+  max_history_messages: 12
+  collapse_whitespace: true
+  drop_empty_messages: true
+
+cache:
+  enabled: true
+  exact_max_entries: 1000
+  ttl_seconds: 3600
+  semantic_enabled: true
+  semantic_threshold: 0.85
+  embedder: "local_tfidf" # "local_tfidf" (zero-dep <2ms) or "ollama"
+
+circuit_breaker:
+  failure_threshold: 3
+  recovery_timeout_seconds: 30
+
+routing:
+  failover_order:
+    - "ollama"
+    - "gemini"
+    - "groq"
+  simple_prompt_max_chars: 280
+  providers:
+    ollama:
+      default_model: "llama3.2:latest"
+      input_cost_per_1m_usd: 0.0
+      output_cost_per_1m_usd: 0.0
+    gemini:
+      default_model: "gemini-3.1-flash-lite"
+      input_cost_per_1m_usd: 0.10
+      output_cost_per_1m_usd: 0.40
+    groq:
+      default_model: "openai/gpt-oss-120b"
+      input_cost_per_1m_usd: 0.15
+      output_cost_per_1m_usd: 0.60
